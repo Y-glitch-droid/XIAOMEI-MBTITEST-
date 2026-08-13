@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校媒体中心 · 人格测试</title>
+    <style>
+        :root {
+            --color-sc: #4A90D9;
+            --color-sc-light: #dbeafe;
+            --color-bc: #9B59B6;
+            --color-bc-light: #f3e8ff;
+            --color-oc: #F39C12;
+            --color-oc-light: #fef3c7;
+            --color-vc: #1ABC9C;
+            --color-vc-light: #d1fae5;
+            --color-nc: #E74C3C;
+            --color-nc-light: #fee2e2;
+            --color-ne: #2ECC71;
+            --color-ne-light: #dcfce7;
+            --gradient-btn: linear-gradient(135deg, #ec4899, #8b5cf6);
+            --gradient-btn-hover: linear-gradient(135deg, #db2777, #7c3aed);
+            --gradient-progress: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-light: #64748b;
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.12);
+            --radius: 24px;
+            --radius-sm: 14px;
+            --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            color: var(--text-primary);
+            background-color: #fdf2f8;
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(255, 183, 197, 0.6), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(173, 216, 230, 0.6), transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(255, 228, 196, 0.5), transparent 60%),
+                radial-gradient(circle at 80% 15%, rgba(255, 255, 180, 0.5), transparent 50%),
+                radial-gradient(circle at 20% 85%, rgba(200, 255, 200, 0.5), transparent 50%),
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 2px, transparent 2px, transparent 8px);
+            background-blend-mode: soft-light, soft-light, normal, normal, normal, overlay;
+            background-attachment: fixed;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.15'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+            mix-blend-mode: multiply;
+            opacity: 0.6;
+        }
+
+        .bg-decor {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatDecor 12s ease-in-out infinite;
+            opacity: 0.5;
+            mix-blend-mode: soft-light;
+        }
+        .bg-decor:nth-child(1) { width: 180px; height: 180px; background: radial-gradient(circle, rgba(236,72,153,0.3), transparent 70%); top: -40px; left: -40px; }
+        .bg-decor:nth-child(2) { width: 220px; height: 220px; background: radial-gradient(circle, rgba(139,92,246,0.25), transparent 70%); bottom: -60px; right: -50px; animation-delay: -4s; }
+        .bg-decor:nth-child(3) { width: 150px; height: 150px; background: radial-gradient(circle, rgba(6,182,212,0.25), transparent 70%); top: 50%; left: -50px; animation-delay: -8s; }
+        .bg-decor:nth-child(4) { width: 160px; height: 160px; background: radial-gradient(circle, rgba(244,114,182,0.25), transparent 70%); bottom: 20%; right: -30px; animation-delay: -2s; }
+        @keyframes floatDecor {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(20px, -30px) scale(1.05); }
+            50% { transform: translate(-10px, -15px) scale(0.95); }
+            75% { transform: translate(15px, 25px) scale(1.08); }
+        }
+
+        .floating-character {
+            position: fixed;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.9;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.15));
+        }
+        .floating-character svg { width: 80px; height: 80px; }
+        .char-camera { bottom: 30px; left: 15px; animation: floatCamera 5s ease-in-out infinite; }
+        .char-computer { top: 30px; right: 20px; animation: floatComputer 6s ease-in-out infinite; }
+        .char-plan { bottom: 30px; right: 15px; animation: floatPlan 7s ease-in-out infinite; }
+
+        @keyframes floatCamera {
+            0%, 100% { transform: translateY(0) rotate(-4deg); }
+            25% { transform: translateY(-25px) rotate(5deg); }
+            50% { transform: translateY(-10px) rotate(-2deg); }
+            75% { transform: translateY(-30px) rotate(3deg); }
+        }
+        @keyframes floatComputer {
+            0%, 100% { transform: translateY(0) rotate(3deg); }
+            30% { transform: translateY(-20px) rotate(-3deg); }
+            60% { transform: translateY(-10px) rotate(2deg); }
+            80% { transform: translateY(-25px) rotate(-1deg); }
+        }
+        @keyframes floatPlan {
+            0%, 100% { transform: translateY(0) rotate(2deg); }
+            40% { transform: translateY(-18px) rotate(-3deg); }
+            70% { transform: translateY(-28px) rotate(3deg); }
+            90% { transform: translateY(-12px) rotate(-1deg); }
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            padding: 32px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            transition: var(--transition);
+            animation: cardIn 0.5s ease-out;
+        }
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .home-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .home-header .logo-icon {
+            font-size: 40px;
+            margin-bottom: 6px;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .home-header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.3;
+        }
+        .home-header .subtitle {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .dept-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 550px) {
+            .dept-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        }
+        .dept-card {
+            padding: 14px 10px;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            background: rgba(255,255,255,0.6);
+            border-left: 4px solid transparent;
+        }
+        .dept-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        .dept-card .dept-icon { font-size: 26px; display: block; margin-bottom: 4px; }
+        .dept-card .dept-name { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.3px; }
+        .dept-card .dept-tag { font-size: 0.65rem; color: var(--text-light); margin-top: 2px; }
+
+        .dept-intro-section {
+            margin: 20px 0 24px;
+            background: rgba(255,255,255,0.6);
+            border-radius: var(--radius-sm);
+            padding: 18px 16px;
+            border: 1px dashed rgba(0,0,0,0.08);
+        }
+        .dept-intro-section h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #6d28d9;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .dept-intro-list { display: flex; flex-direction: column; gap: 10px; }
+        .dept-intro-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: rgba(255,255,255,0.7);
+            padding: 12px 14px;
+            border-radius: 12px;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .dept-intro-item:hover {
+            background: #fff;
+            transform: translateX(4px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+        .dept-intro-item .intro-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+        .dept-intro-item .intro-content { flex: 1; }
+        .dept-intro-item .intro-name { font-weight: 700; font-size: 0.85rem; margin-bottom: 2px; }
+        .dept-intro-item .intro-desc { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4; }
+
+        .btn-start {
+            display: block;
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            background: var(--gradient-btn);
+            color: #fff;
+            transition: var(--transition);
+            box-shadow: 0 8px 24px rgba(236, 72, 153, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-start:hover {
+            background: var(--gradient-btn-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(236, 72, 153, 0.4);
+        }
+        .btn-start:active { transform: translateY(0); box-shadow: 0 4px 12px rgba(236,72,153,0.3); }
+        .btn-start .arrow { display: inline-block; margin-left: 8px; transition: transform 0.3s; }
+        .btn-start:hover .arrow { transform: translateX(4px); }
+
+        .test-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .test-header .q-counter {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.7);
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+        .test-header .test-title-small { font-size: 0.8rem; color: var(--text-light); font-weight: 600; }
+        .progress-wrap {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--gradient-progress);
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .options-list { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border: 2px solid rgba(0,0,0,0.06);
+            border-radius: var(--radius-sm);
+            background: rgba(255,255,255,0.7);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.93rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-align: left;
+            font-family: inherit;
+            animation: cardIn 0.4s ease-out;
+        }
+        .option-btn:hover {
+            border-color: #c4b5fd;
+            background: rgba(255,255,255,0.95);
+            transform: translateX(4px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            color: var(--text-primary);
+        }
+        .option-btn:active { transform: translateX(2px) scale(0.98); }
+        .option-btn .opt-icon {
+            font-size: 22px;
+            flex-shrink: 0;
+            width: 36px; height: 36px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.8);
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .option-btn.selected {
+            border-color: #8b5cf6;
+            background: rgba(139,92,246,0.1);
+            color: #6d28d9;
+            transform: translateX(4px);
+            box-shadow: 0 4px 16px rgba(139,92,246,0.15);
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .result-header .result-badge {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #8b5cf6;
+            background: rgba(139,92,246,0.12);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+        .result-header .result-character {
+            display: block;
+            margin: 8px auto 10px;
+            width: 130px;
+            height: 130px;
+            filter: drop-shadow(0 8px 20px rgba(0,0,0,0.15));
+            animation: resultPulse 2s ease-in-out infinite;
+        }
+        @keyframes resultPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .result-header .result-dept-name {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+        .result-header .result-title {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .result-header .result-personality {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-style: italic;
+        }
+        .result-detail-box {
+            background: rgba(255,255,255,0.7);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 16px;
+            border-left: 4px solid #8b5cf6;
+        }
+        .result-detail-box .detail-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-light);
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        .result-detail-box .detail-text {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .score-section { margin-bottom: 16px; }
+        .score-section .score-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+        .score-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .score-bar-item .bar-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            width: 55px;
+            flex-shrink: 0;
+            text-align: right;
+        }
+        .score-bar-item .bar-track {
+            flex: 1;
+            height: 16px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .score-bar-item .bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .score-bar-item .bar-value {
+            font-size: 0.75rem;
+            font-weight: 700;
+            width: 25px;
+            color: var(--text-secondary);
+        }
+        .result-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-restart, .btn-share {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 130px;
+            font-family: inherit;
+            letter-spacing: 0.5px;
+        }
+        .btn-restart {
+            border: 2px solid #8b5cf6;
+            background: transparent;
+            color: #7c3aed;
+        }
+        .btn-restart:hover { background: #8b5cf6; color: #fff; box-shadow: 0 8px 24px rgba(139,92,246,0.3); transform: translateY(-2px); }
+        .btn-share {
+            border: none;
+            background: var(--gradient-btn);
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(236,72,153,0.25);
+        }
+        .btn-share:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(236,72,153,0.35); }
+
+        @media (max-width: 600px) {
+            .card { padding: 20px 16px; border-radius: 18px; }
+            .home-header h1 { font-size: 1.5rem; }
+            .question-text { font-size: 1.1rem; }
+            .option-btn { padding: 12px 14px; font-size: 0.85rem; }
+            .dept-grid { grid-template-columns: repeat(2, 1fr); }
+            .floating-character svg { width: 50px; height: 50px; }
+            .char-camera { left: 2px; bottom: 10px; }
+            .char-computer { right: 2px; top: 10px; }
+            .char-plan { right: 2px; bottom: 10px; }
+            .result-character { width: 90px; height: 90px; }
+        }
+        @media (max-width: 380px) {
+            .card { padding: 16px 12px; }
+            .dept-grid { gap: 6px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-decor"></div>
+    <div class="bg-decor"></div>
+    <div class="bg-decor"></div>
+    <div class="bg-decor"></div>
+
+    <div class="floating-character char-camera">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="30" r="18" fill="#FFD93D"/>
+            <circle cx="45" cy="27" r="3" fill="#333"/>
+            <circle cx="55" cy="27" r="3" fill="#333"/>
+            <path d="M42 35 Q50 40 58 35" stroke="#333" stroke-width="2" fill="none"/>
+            <rect x="38" y="48" width="24" height="30" rx="5" fill="#FF8A5C"/>
+            <rect x="25" y="55" width="10" height="15" rx="3" fill="#FF8A5C"/>
+            <rect x="65" y="55" width="10" height="15" rx="3" fill="#FF8A5C"/>
+            <rect x="20" y="70" width="60" height="12" rx="4" fill="#4A90D9"/>
+            <rect x="70" y="60" width="18" height="14" rx="3" fill="#333"/>
+            <circle cx="79" cy="67" r="4" fill="#fff"/>
+            <rect x="12" y="60" width="6" height="6" fill="#333"/>
+        </svg>
+    </div>
+
+    <div class="floating-character char-computer">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="28" r="18" fill="#FFD93D"/>
+            <circle cx="45" cy="25" r="3" fill="#333"/>
+            <circle cx="55" cy="25" r="3" fill="#333"/>
+            <path d="M44 32 Q50 36 56 32" stroke="#333" stroke-width="2" fill="none"/>
+            <rect x="38" y="46" width="24" height="28" rx="4" fill="#4A90D9"/>
+            <rect x="22" y="55" width="8" height="16" rx="3" fill="#4A90D9"/>
+            <rect x="70" y="55" width="8" height="16" rx="3" fill="#4A90D9"/>
+            <rect x="22" y="74" width="56" height="10" rx="3" fill="#333"/>
+            <rect x="50" y="80" width="20" height="10" rx="3" fill="#333" transform="rotate(90 50 80)"/>
+            <rect x="28" y="48" width="24" height="16" rx="2" fill="#fff"/>
+            <circle cx="40" cy="56" r="2" fill="#888"/>
+            <rect x="45" y="52" width="8" height="2" fill="#888"/>
+        </svg>
+    </div>
+
+    <div class="floating-character char-plan">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="28" r="18" fill="#FFD93D"/>
+            <circle cx="45" cy="25" r="3" fill="#333"/>
+            <circle cx="55" cy="25" r="3" fill="#333"/>
+            <path d="M42 33 Q50 38 58 33" stroke="#333" stroke-width="2" fill="none"/>
+            <rect x="38" y="46" width="24" height="28" rx="4" fill="#9B59B6"/>
+            <rect x="22" y="55" width="8" height="16" rx="3" fill="#9B59B6"/>
+            <rect x="70" y="55" width="8" height="16" rx="3" fill="#9B59B6"/>
+            <rect x="30" y="52" width="20" height="22" rx="2" fill="#fff"/>
+            <line x1="34" y1="58" x2="46" y2="58" stroke="#888" stroke-width="1.5"/>
+            <line x1="34" y1="62" x2="46" y2="62" stroke="#888" stroke-width="1.5"/>
+            <line x1="34" y1="66" x2="42" y2="66" stroke="#888" stroke-width="1.5"/>
+        </svg>
+    </div>
+
+    <div class="main-container">
+        <!-- 首页 -->
+        <div class="page active" id="page-home">
+            <div class="card">
+                <div class="home-header">
+                    <span class="logo-icon">🎙️</span>
+                    <h1>校媒体中心<br>人格测试</h1>
+                    <p class="subtitle">✨ 找到最适合你的校媒舞台 ✨</p>
+                </div>
+
+                <div class="dept-grid">
+                    <div class="dept-card sc" style="border-left-color: var(--color-sc);"><span class="dept-icon">📋</span><div class="dept-name">秘书处</div><div class="dept-tag">统筹管家</div></div>
+                    <div class="dept-card bc" style="border-left-color: var(--color-bc);"><span class="dept-icon">🎙️</span><div class="dept-name">播音部</div><div class="dept-tag">声音名片</div></div>
+                    <div class="dept-card oc" style="border-left-color: var(--color-oc);"><span class="dept-icon">🎬</span><div class="dept-name">运营部</div><div class="dept-tag">视频主力</div></div>
+                    <div class="dept-card vc" style="border-left-color: var(--color-vc);"><span class="dept-icon">📷</span><div class="dept-name">影像编辑部</div><div class="dept-tag">光影捕手</div></div>
+                    <div class="dept-card nc" style="border-left-color: var(--color-nc);"><span class="dept-icon">✍️</span><div class="dept-name">新闻采编部</div><div class="dept-tag">故事记录者</div></div>
+                    <div class="dept-card ne" style="border-left-color: var(--color-ne);"><span class="dept-icon">🎨</span><div class="dept-name">新媒体编辑部</div><div class="dept-tag">审美掌门人</div></div>
+                </div>
+
+                <div class="dept-intro-section">
+                    <h3>📌 六大部门 · 等你来Pick</h3>
+                    <div class="dept-intro-list">
+                        <div class="dept-intro-item" style="border-left-color: var(--color-sc);">
+                            <span class="intro-icon">📋</span>
+                            <div class="intro-content">
+                                <div class="intro-name" style="color: var(--color-sc);">秘书处 · 统筹管家</div>
+                                <div class="intro-desc">媒体中心协调枢纽与文字管家，统筹活动筹备、文稿撰写、档案管理。锻炼统筹能力与公文写作，做校媒可靠的"螺丝钉"。</div>
+                            </div>
+                        </div>
+                        <div class="dept-intro-item" style="border-left-color: var(--color-bc);">
+                            <span class="intro-icon">🎙️</span>
+                            <div class="intro-content">
+                                <div class="intro-name" style="color: var(--color-bc);">播音部 · 声音名片</div>
+                                <div class="intro-desc">校园有声宣传核心阵地，负责栏目播报、新闻有声版、活动主持、短视频配音。零基础也能蜕变自信主播，让声音不止被听见，更被记住。</div>
+                            </div>
+                        </div>
+                        <div class="dept-intro-item" style="border-left-color: var(--color-oc);">
+                            <span class="intro-icon">🎬</span>
+                            <div class="intro-content">
+                                <div class="intro-name" style="color: var(--color-oc);">运营部 · 视频主力</div>
+                                <div class="intro-desc">学校视频内容主力，运营官方视频号，负责各类宣传视频拍摄剪辑。全程参与视频策划、拍摄、后期，掌握全套影像制作技能。</div>
+                            </div>
+                        </div>
+                        <div class="dept-intro-item" style="border-left-color: var(--color-vc);">
+                            <span class="intro-icon">📷</span>
+                            <div class="intro-content">
+                                <div class="intro-name" style="color: var(--color-vc);">影像编辑部 · 光影捕手</div>
+                                <div class="intro-desc">包揽校内各类活动图片、视频拍摄，素材供给学校各大官方平台。配备专业摄影设备，从纪实抓拍、后期调色到海报创作自由发挥。</div>
+                            </div>
+                        </div>
+                        <div class="dept-intro-item" style="border-left-color: var(--color-nc);">
+                            <span class="intro-icon">✍️</span>
+                            <div class="intro-content">
+                                <div class="intro-name" style="color: var(--color-nc);">新闻采编部 · 故事记录者</div>
+                                <div class="intro-desc">校园文字创作核心，运营学校新媒体平台文稿。负责新闻采写、人物专访、专题策划、脚本撰写，成为讲述校园故事的记录者。</div>
+                            </div>
+                        </div>
+                        <div class="dept-intro-item" style="border-left-color: var(--color-ne);">
+                            <span class="intro-icon">🎨</span>
+                            <div class="intro-content">
+                                <div class="intro-name" style="color: var(--color-ne);">新媒体编辑部 · 审美掌门人</div>
+                                <div class="intro-desc">内容推送的最后一关，负责公众号、微博排版审核、内容运维与数据监测。练就审美能力与平台运营思维。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-start" id="btn-start" onclick="startTest()">
+                    开始测试 <span class="arrow">→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 测试页 -->
+        <div class="page" id="page-test">
+            <div class="card">
+                <div class="test-header">
+                    <span class="test-title-small">🎯 校媒人格测试</span>
+                    <span class="q-counter" id="q-counter">1 / 10</span>
+                </div>
+                <div class="progress-wrap">
+                    <div class="progress-bar" id="progress-bar" style="width: 0%;"></div>
+                </div>
+                <div class="question-text" id="question-text"></div>
+                <div class="options-list" id="options-list"></div>
+            </div>
+        </div>
+
+        <!-- 结果页 -->
+        <div class="page" id="page-result">
+            <div class="card">
+                <div class="result-header" id="result-header"></div>
+                <div class="result-detail-box" id="result-detail"></div>
+                <div class="score-section">
+                    <div class="score-title">📊 六维倾向分析</div>
+                    <div id="score-bars"></div>
+                </div>
+                <div class="result-btns">
+                    <button class="btn-restart" onclick="restartTest()">🔄 重新测试</button>
+                    <button class="btn-share" onclick="shareResult()">📤 分享结果</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const departments = {
+            sc: { key: 'sc', name: '秘书处', shortName: '秘书处', icon: '📋', color: '#4A90D9', lightColor: '#dbeafe', personality: 'SC · 统筹大师', title: '校媒可靠的"螺丝钉"', description: '媒体中心协调枢纽与文字管家，统筹活动筹备、文稿撰写、档案管理。打通部门沟通壁垒，锻炼统筹能力与公文写作，做校媒可靠的"螺丝钉"。', tag: '统筹管家' },
+            bc: { key: 'bc', name: '播音部', shortName: '播音部', icon: '🎙️', color: '#9B59B6', lightColor: '#f3e8ff', personality: 'BV · 声音之星', title: '让声音不止被听见', description: '校园有声宣传核心阵地，负责栏目播报、新闻有声版、活动主持、短视频配音。定期开展发声、主持专项培训，零基础也能蜕变自信主播。', tag: '声音名片' },
+            oc: { key: 'oc', name: '运营部', shortName: '运营部', icon: '🎬', color: '#F39C12', lightColor: '#fef3c7', personality: 'OV · 视觉导演', title: '用镜头讲述财大故事', description: '学校视频内容主力，运营官方视频号，负责各类宣传视频拍摄剪辑。全程参与视频策划、拍摄、后期，用镜头讲述财大故事，掌握全套影像制作技能。', tag: '视频主力' },
+            vc: { key: 'vc', name: '影像编辑部', shortName: '影像编辑部', icon: '📷', color: '#1ABC9C', lightColor: '#d1fae5', personality: 'VC · 光影捕手', title: '捕捉校园每一瞬动人光景', description: '包揽校内各类活动图片、视频拍摄，素材供给学校各大官方平台。配备专业摄影设备，从纪实抓拍、后期调色到海报创作自由发挥。', tag: '光影捕手' },
+            nc: { key: 'nc', name: '新闻采编部', shortName: '新闻采编部', icon: '✍️', color: '#E74C3C', lightColor: '#fee2e2', personality: 'NW · 故事记录者', title: '讲述校园故事的记录者', description: '校园文字创作核心，运营学校新媒体平台文稿。负责新闻采写、人物专访、专题策划、脚本撰写。跟随活动全程采访，打磨文字功底。', tag: '故事记录者' },
+            ne: { key: 'ne', name: '新媒体编辑部', shortName: '新媒体编辑部', icon: '🎨', color: '#2ECC71', lightColor: '#dcfce7', personality: 'NE · 审美掌门人', title: '内容推送的最后一关', description: '内容推送的最后一关，负责公众号、微博排版审核、内容运维与数据监测。把控视觉风格、校对细节，练就审美能力与平台运营思维。', tag: '审美掌门人' }
+        };
+
+        const deptOrder = ['sc', 'bc', 'oc', 'vc', 'nc', 'ne'];
+
+        function getCharacterSVG(deptKey) {
+            const dept = departments[deptKey];
+            const color = dept.color;
+            let holdItem = '';
+            switch(deptKey) {
+                case 'sc': holdItem = `<rect x="22" y="55" width="18" height="22" rx="2" fill="#fff"/><line x1="26" y1="60" x2="36" y2="60" stroke="#888" stroke-width="2"/><line x1="26" y1="65" x2="36" y2="65" stroke="#888" stroke-width="2"/><line x1="26" y1="70" x2="32" y2="70" stroke="#888" stroke-width="2"/>`; break;
+                case 'bc': holdItem = `<rect x="22" y="55" width="8" height="20" rx="4" fill="#333"/><circle cx="26" cy="50" r="6" fill="#333"/><path d="M20 50 L32 50" stroke="#333" stroke-width="2"/>`; break;
+                case 'oc': holdItem = `<rect x="22" y="55" width="18" height="14" rx="3" fill="#333"/><circle cx="31" cy="62" r="4" fill="#fff"/><rect x="14" y="58" width="6" height="6" fill="#333"/>`; break;
+                case 'vc': holdItem = `<rect x="22" y="52" width="20" height="16" rx="3" fill="#333"/><circle cx="32" cy="60" r="5" fill="#fff"/><circle cx="32" cy="60" r="2" fill="#333"/><rect x="18" y="55" width="4" height="6" fill="#333"/>`; break;
+                case 'nc': holdItem = `<rect x="22" y="55" width="12" height="18" rx="2" fill="#fff"/><line x1="25" y1="60" x2="31" y2="60" stroke="#888" stroke-width="1.5"/><line x1="25" y1="64" x2="31" y2="64" stroke="#888" stroke-width="1.5"/><line x1="25" y1="68" x2="28" y2="68" stroke="#888" stroke-width="1.5"/>`; break;
+                case 'ne': holdItem = `<rect x="22" y="55" width="16" height="20" rx="3" fill="#333"/><rect x="24" y="57" width="12" height="14" rx="1" fill="#fff"/><circle cx="30" cy="63" r="2" fill="#888"/>`; break;
+                default: holdItem = `<rect x="22" y="55" width="18" height="20" rx="3" fill="#fff"/>`;
+            }
+            return `
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="30" r="20" fill="#FFD93D"/>
+                <circle cx="44" cy="26" r="3" fill="#333"/>
+                <circle cx="56" cy="26" r="3" fill="#333"/>
+                <path d="M42 36 Q50 42 58 36" stroke="#333" stroke-width="2" fill="none"/>
+                <rect x="38" y="50" width="24" height="30" rx="5" fill="${color}"/>
+                <rect x="22" y="58" width="8" height="16" rx="3" fill="${color}"/>
+                <rect x="70" y="58" width="8" height="16" rx="3" fill="${color}"/>
+                <rect x="20" y="74" width="60" height="12" rx="4" fill="${color}"/>
+                ${holdItem}
+            </svg>
+            `;
+        }
+
+        const questions = [
+            { question: '如果有一个校园活动即将开始，你更想承担什么角色？', options: [
+                { text: '统筹规划，确保每个环节有序进行', icon: '📋', dept: 'sc' },
+                { text: '拿起话筒，主持或播报活动盛况', icon: '🎙️', dept: 'bc' },
+                { text: '拍摄视频，记录活动精彩瞬间', icon: '🎬', dept: 'oc' },
+                { text: '捕捉最美画面，拍出高质量照片', icon: '📷', dept: 'vc' },
+                { text: '深入采访，挖掘活动背后的故事', icon: '✍️', dept: 'nc' },
+                { text: '负责推送排版，让活动宣传刷屏', icon: '🎨', dept: 'ne' }
+            ]},
+            { question: '你更享受哪种创作过程？', options: [
+                { text: '撰写公文和策划案，让一切有章可循', icon: '📋', dept: 'sc' },
+                { text: '用声音传递情感，让文字更有温度', icon: '🎙️', dept: 'bc' },
+                { text: '构思视频脚本和分镜，用镜头讲故事', icon: '🎬', dept: 'oc' },
+                { text: '用构图和光影，创造视觉美感', icon: '📷', dept: 'vc' },
+                { text: '打磨文字细节，写出动人故事', icon: '✍️', dept: 'nc' },
+                { text: '设计版面风格，让内容更有吸引力', icon: '🎨', dept: 'ne' }
+            ]},
+            { question: '团队合作中，你更倾向于？', options: [
+                { text: '协调各方，做好沟通桥梁', icon: '📋', dept: 'sc' },
+                { text: '用表达感染团队，带动气氛', icon: '🎙️', dept: 'bc' },
+                { text: '负责技术执行，确保效果呈现', icon: '🎬', dept: 'oc' },
+                { text: '专注细节，追求完美画面', icon: '📷', dept: 'vc' },
+                { text: '收集信息，提供深度内容', icon: '✍️', dept: 'nc' },
+                { text: '关注数据反馈，优化传播效果', icon: '🎨', dept: 'ne' }
+            ]},
+            { question: '你觉得自己最大的优势是？', options: [
+                { text: '细心负责，做事有条理', icon: '📋', dept: 'sc' },
+                { text: '声音有感染力，表达自信', icon: '🎙️', dept: 'bc' },
+                { text: '动手能力强，学习技术快', icon: '🎬', dept: 'oc' },
+                { text: '审美在线，有艺术眼光', icon: '📷', dept: 'vc' },
+                { text: '文字功底好，善于观察', icon: '✍️', dept: 'nc' },
+                { text: '思维活跃，有网感', icon: '🎨', dept: 'ne' }
+            ]},
+            { question: '你理想中的工作状态是？', options: [
+                { text: '井然有序，按计划推进', icon: '📋', dept: 'sc' },
+                { text: '在麦克风前，与听众交流', icon: '🎙️', dept: 'bc' },
+                { text: '扛着设备，在拍摄现场', icon: '🎬', dept: 'oc' },
+                { text: '等待最佳光线，捕捉完美瞬间', icon: '📷', dept: 'vc' },
+                { text: '奔赴新闻现场，第一时间报道', icon: '✍️', dept: 'nc' },
+                { text: '在电脑前，精心排版设计', icon: '🎨', dept: 'ne' }
+            ]},
+            { question: '你最想学会哪项技能？', options: [
+                { text: '公文写作与活动统筹', icon: '📋', dept: 'sc' },
+                { text: '发声技巧与主持台风', icon: '🎙️', dept: 'bc' },
+                { text: '视频剪辑与后期制作', icon: '🎬', dept: 'oc' },
+                { text: '摄影技术与图片后期', icon: '📷', dept: 'vc' },
+                { text: '新闻采访与深度写作', icon: '✍️', dept: 'nc' },
+                { text: '新媒体运营与数据分析', icon: '🎨', dept: 'ne' }
+            ]},
+            { question: '你更关注什么？', options: [
+                { text: '流程是否顺畅，细节是否到位', icon: '📋', dept: 'sc' },
+                { text: '声音是否好听，表达是否清晰', icon: '🎙️', dept: 'bc' },
+                { text: '画面是否流畅，节奏是否合适', icon: '🎬', dept: 'oc' },
+                { text: '构图是否完美，色彩是否和谐', icon: '📷', dept: 'vc' },
+                { text: '内容是否真实，故事是否动人', icon: '✍️', dept: 'nc' },
+                { text: '排版是否美观，数据是否好看', icon: '🎨', dept: 'ne' }
+            ]},
+            { question: '如果让你选择一种方式记录校园生活，你会选？', options: [
+                { text: '写一份详细的活动总结报告', icon: '📋', dept: 'sc' },
+                { text: '录一段有声节目分享给大家', icon: '🎙️', dept: 'bc' },
+                { text: '剪一支校园vlog发到视频号', icon: '🎬', dept: 'oc' },
+                { text: '拍一组校园风光大片', icon: '📷', dept: 'vc' },
+                { text: '写一篇深度报道或人物专访', icon: '✍️', dept: 'nc' },
+                { text: '做一篇精美的公众号推文', icon: '🎨', dept: 'ne' }
+            ]},
+            { question: '你更享受哪种成就感？', options: [
+                { text: '看到活动圆满结束，一切井然有序', icon: '📋', dept: 'sc' },
+                { text: '听到自己的声音被大家认可', icon: '🎙️', dept: 'bc' },
+                { text: '看到自己剪的视频被广泛传播', icon: '🎬', dept: 'oc' },
+                { text: '拍到一张令人惊艳的照片', icon: '📷', dept: 'vc' },
+                { text: '写出一篇引发共鸣的文章', icon: '✍️', dept: 'nc' },
+                { text: '做出一篇排版精美的推送', icon: '🎨', dept: 'ne' }
+            ]},
+            { question: '你更倾向于哪种工作方式？', options: [
+                { text: '提前规划，按部就班执行', icon: '📋', dept: 'sc' },
+                { text: '临场发挥，灵活应变', icon: '🎙️', dept: 'bc' },
+                { text: '团队协作，分工配合', icon: '🎬', dept: 'oc' },
+                { text: '独立创作，专注投入', icon: '📷', dept: 'vc' },
+                { text: '深入调研，多方采访', icon: '✍️', dept: 'nc' },
+                { text: '反复打磨，追求极致', icon: '🎨', dept: 'ne' }
+            ]}
+        ];
+
+        let currentQuestion = 0;
+        let scores = { sc: 0, bc: 0, oc: 0, vc: 0, nc: 0, ne: 0 };
+        let isTransitioning = false;
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            const card = document.querySelector('#' + pageId + ' .card');
+            if (card) {
+                card.style.animation = 'none';
+                card.offsetHeight;
+                card.style.animation = 'cardIn 0.5s ease-out';
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startTest() {
+            currentQuestion = 0;
+            scores = { sc: 0, bc: 0, oc: 0, vc: 0, nc: 0, ne: 0 };
+            isTransitioning = false;
+            showPage('page-test');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('q-counter').textContent = `${currentQuestion + 1} / ${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${(currentQuestion / questions.length) * 100}%`;
+            document.getElementById('question-text').textContent = q.question;
+
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="opt-icon">${opt.icon}</span><span class="opt-text">${opt.text}</span>`;
+                btn.style.animationDelay = `${idx * 0.06}s`;
+                btn.addEventListener('click', () => selectOption(btn, opt.dept));
+                optionsList.appendChild(btn);
+            });
+        }
+
+        function selectOption(btn, deptKey) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            scores[deptKey]++;
+
+            setTimeout(() => {
+                if (currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    renderQuestion();
+                    isTransitioning = false;
+                } else {
+                    document.getElementById('progress-bar').style.width = '100%';
+                    setTimeout(() => {
+                        showResult();
+                        isTransitioning = false;
+                    }, 400);
+                }
+            }, 350);
+        }
+
+        function showResult() {
+            let maxScore = 0;
+            let topDept = 'sc';
+            deptOrder.forEach(key => {
+                if (scores[key] > maxScore) {
+                    maxScore = scores[key];
+                    topDept = key;
+                }
+            });
+
+            const dept = departments[topDept];
+            const totalQuestions = questions.length;
+            const percentage = Math.round((maxScore / totalQuestions) * 100);
+
+            const header = document.getElementById('result-header');
+            header.innerHTML = `
+                <span class="result-badge">🎯 测试完成</span>
+                <div class="result-character" style="color: ${dept.color};">${getCharacterSVG(dept.key)}</div>
+                <div class="result-dept-name" style="color: ${dept.color};">${dept.name}</div>
+                <div class="result-title">${dept.personality} · ${dept.title}</div>
+                <div class="result-personality">匹配度 ${percentage}%</div>
+            `;
+
+            const detail = document.getElementById('result-detail');
+            detail.style.borderLeftColor = dept.color;
+            detail.innerHTML = `
+                <div class="detail-label" style="color: ${dept.color};">📌 部门介绍</div>
+                <div class="detail-text">${dept.description}</div>
+            `;
+
+            const barsContainer = document.getElementById('score-bars');
+            barsContainer.innerHTML = '';
+            deptOrder.forEach(key => {
+                const d = departments[key];
+                const score = scores[key];
+                const barWidth = Math.round((score / totalQuestions) * 100);
+                const item = document.createElement('div');
+                item.className = 'score-bar-item';
+                item.innerHTML = `
+                    <span class="bar-label" style="color: ${d.color};">${d.shortName}</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: ${barWidth}%; background: ${d.color};"></div>
+                    </div>
+                    <span class="bar-value">${score}</span>
+                `;
+                barsContainer.appendChild(item);
+            });
+
+            setTimeout(() => {
+                document.querySelectorAll('.bar-fill').forEach((fill, i) => {
+                    const targetWidth = fill.style.width;
+                    fill.style.width = '0%';
+                    setTimeout(() => { fill.style.width = targetWidth; }, i * 100);
+                });
+            }, 200);
+
+            showPage('page-result');
+        }
+
+        function restartTest() {
+            currentQuestion = 0;
+            scores = { sc: 0, bc: 0, oc: 0, vc: 0, nc: 0, ne: 0 };
+            isTransitioning = false;
+            showPage('page-home');
+        }
+
+        function shareResult() {
+            let maxScore = 0;
+            let topDept = 'sc';
+            deptOrder.forEach(key => {
+                if (scores[key] > maxScore) {
+                    maxScore = scores[key];
+                    topDept = key;
+                }
+            });
+            const dept = departments[topDept];
+            const text = `我在校媒体中心人格测试中测出了「${dept.personality}」！${dept.icon} ${dept.name}——${dept.title}。快来测测你是哪种校媒人吧！`;
+            if (navigator.share) {
+                navigator.share({ title: '校媒体中心人格测试', text: text }).catch(() => {});
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => alert('✅ 结果已复制到剪贴板，快去分享吧！')).catch(() => alert(text));
+            } else {
+                alert(text);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('page-home');
+        });
+    </script>
+</body>
+</html>
